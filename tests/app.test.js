@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import { EXERCISES } from '../js/data/exercises.js';
+import { COLORS } from '../js/data/legend.js';
+import { POSES, STRETCH_POSES } from '../js/data/poses.js';
+import { PROGRAMS } from '../js/data/programs/index.js';
+import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
+import { createRecord, parseValue, previousRecord } from '../js/domain/records.js';
+import { createRecordRepository } from '../js/storage/recordRepository.js';
+import { fromTxt, toTxt } from '../js/storage/txt.js';
+import { renderFigure } from '../js/ui/figure.js';
+
+const weeks = listWeeks(PROGRAMS);
+const [january] = PROGRAMS;
+const memory = () => {
+  const map = new Map();
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+};
+const slot = (over = {}) => ({ type: 'ejercicio', day: 'lunes', order: 7, exercise: 'jalon-frente-abierto', ...over });
+const rec = (week, over = {}, s = slot()) => ({ ...createRecord(week, s), value: '40', unit: 'kg', ...over });
+
+test('enero-febrero: 8 semanas, del 4 de enero al 28 de febrero', () => {
+  const own = weeks.filter((w) => w.program === january);
+  assert.equal(own.length, 8);
+  assert.equal(own[0].start, '2027-01-04');
+  assert.equal(own[7].end, '2027-02-28');
+});
+
+test('semana y día actuales, también fuera del periodo', () => {
+  const only = listWeeks([january]);
+  assert.equal(currentWeek(only, '2026-12-28').number, 1);
+  assert.equal(currentWeek(only, '2027-01-10').number, 1);
+  assert.equal(currentWeek(only, '2027-01-11').number, 2);
+  assert.equal(currentWeek(only, '2027-03-01').number, 8);
+  assert.equal(currentDay('2027-01-06'), 'miercoles');
+  assert.equal(currentDay('2027-01-09'), 'extras');
+});
+
+test('la rutina tiene 49 ejercicios y todo lo que referencia existe', () => {
+  const counts = DAYS.map((d) => january.days[d].exercises.length);
+  assert.deepEqual(counts, [10, 9, 9, 12, 9]);
+  for (const program of PROGRAMS) {
+    assert.equal(currentDay(program.start), 'lunes');
+    for (const day of Object.values(program.days)) {
+      for (const e of [...day.exercises, ...(day.core ?? [])]) {
+        assert.ok(POSES[EXERCISES[e.exercise]?.figure], e.exercise);
+        for (const c of [e.color, e.nameColor]) if (c) assert.ok(COLORS[c], c);
+      }
+    }
+    for (const m of program.stretching.muscles) for (const n of [1, 2, 3]) assert.ok(STRETCH_POSES[`${m.id}-${n}`]);
+  }
+});
+
+test('las figuras se dibujan sin valores inválidos', () => {
+  for (const [id, f] of Object.entries(POSES)) for (const k of ['start', 'end']) assert.doesNotMatch(renderFigure(f, f[k], id), /NaN|undefined/, id);
+  for (const [id, f] of Object.entries(STRETCH_POSES)) assert.doesNotMatch(renderFigure(f, f.pose, id), /NaN|undefined/, id);
+});
+
+test('peso anterior: el más reciente de la misma casilla', () => {
+  const records = [rec(weeks[0], { value: '40' }), rec(weeks[1], { value: '45' }), rec(weeks[1], { value: '80' }, slot({ order: 8 }))];
+  assert.equal(previousRecord(records, createRecord(weeks[2], slot())).value, '45');
+  assert.equal(previousRecord(records, createRecord(weeks[2], slot({ order: 8 }))).value, '80');
+  assert.equal(previousRecord(records, createRecord(weeks[0], slot())), null);
+});
+
+test('una rutina nueva recupera el historial del mismo ejercicio', () => {
+  const march = { ...january, id: '2027-03-04', start: '2027-03-01', firstWeek: 9 };
+  const all = listWeeks([january, march]);
+  assert.equal(currentWeek(all, '2027-03-01').number, 9);
+  assert.equal(previousRecord([rec(all[7])], createRecord(all[8], slot({ day: 'martes', order: 2 }))).value, '40');
+});
+
+test('validación de pesos', () => {
+  assert.equal(parseValue('22,5'), '22.5');
+  assert.equal(parseValue('20.'), '20');
+  assert.equal(parseValue(''), '');
+  for (const bad of ['abc', '-5', '1.234', '1e3']) assert.equal(parseValue(bad), null);
+});
+
+test('guardar, volver a abrir y borrar', () => {
+  const store = memory();
+  createRecordRepository(store).save(rec(weeks[0]));
+  const reopened = createRecordRepository(store);
+  assert.equal(reopened.get(createRecord(weeks[0], slot())).value, '40');
+  reopened.save(rec(weeks[0], { value: '' }));
+  assert.equal(reopened.all().length, 0);
+});
+
+test('exportar e importar no pierde información', () => {
+  const records = [rec(weeks[0], { note: 'subió\tbien\nñ', done: true }), rec(weeks[1], { value: '22.5', unit: 'lb' })];
+  const back = fromTxt(toTxt(records));
+  assert.deepEqual(back, [{ ...records[0], note: 'subió bien ñ' }, records[1]]);
+  assert.throws(() => fromTxt('hola'), /no es una exportación/);
+  assert.throws(() => fromTxt(toTxt(records).replace('22.5', '<b>')), /línea 3/);
+});
+
+test('sw.js incluye todos los archivos de la página', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const dir of ['js', 'css', 'icons']) {
+    for (const f of readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true })) {
+      if (/\.\w+$/.test(f)) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f}`);
+    }
+  }
+});

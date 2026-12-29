@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi rutina</title>
+  <meta name="description" content="Rutina de gimnasio semana por semana, con registro de pesos.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figures.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <button type="button" id="prev" aria-label="Semana anterior">‹</button>
+      <select id="week" aria-label="Semana"></select>
+      <button type="button" id="next" aria-label="Semana siguiente">›</button>
+      <select id="year" aria-label="Año"></select>
+      <button type="button" id="menu-open" aria-label="Menú">☰</button>
+    </div>
+    <p id="range"></p>
+    <nav id="tabs" aria-label="Día"></nav>
+  </header>
+  <main id="content"><noscript>Esta página necesita JavaScript.</noscript></main>
+  <dialog id="menu" aria-label="Menú">
+    <h2>Mis datos</h2>
+    <p class="hint">Todo se guarda solo en este dispositivo. Exporta tu .txt cada semana como respaldo y para graficar tu progreso.</p>
+    <button type="button" class="action primary" id="export">Exportar .txt</button>
+    <label class="action">Importar .txt<input type="file" id="import" accept=".txt,text/plain"></label>
+    <h2>Colores</h2>
+    <div id="legend"></div>
+    <button type="button" class="action" data-close>Cerrar</button>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* Figuras de los ejercicios: un solo estilo para todas. */
+.figure svg, svg.figure { width: 100%; height: auto; display: block; }
+svg [class^="f-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+svg .f-floor { stroke: var(--fig-floor, #cbd5e1); }
+svg .f-body { stroke: var(--fig-body, #64748b); }
+svg .f-limb { stroke: var(--fig-limb, #475569); }
+svg .f-far { stroke: var(--fig-far, #b6c2d1); }
+svg .f-shape { fill: var(--fig-body, #64748b); stroke: var(--fig-body, #64748b); stroke-width: 6; }
+svg .f-head { fill: var(--fig-body, #64748b); }
+svg .f-work { stroke: var(--fig-work, #f97316); }
+svg .f-work-dot { fill: var(--fig-work, #f97316); }
+svg .f-work-shape { fill: var(--fig-work, #f97316); stroke: var(--fig-work, #f97316); stroke-width: 6; }
+svg .f-gear { stroke: var(--fig-gear, #94a3b8); }
+svg .f-pad { stroke: var(--fig-pad, #334155); }
+svg .f-cable { stroke: var(--fig-gear, #94a3b8); }
+svg .f-weight { stroke: var(--fig-pad, #334155); }
+svg .f-weight-dot { fill: var(--fig-pad, #334155); }
+svg .f-plate { stroke: var(--fig-pad, #334155); stroke-width: 3; fill: var(--fig-plate, rgb(51 65 85 / 0.18)); }

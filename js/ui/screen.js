@@ -1,0 +1,140 @@
+// Controla la pantalla: selección, dibujo y eventos.
+// Recibe sus dependencias; no sabe dónde ni cómo se guardan los datos.
+import { COLORS, RULES } from '../data/legend.js';
+import { DAYS, dateOf, shortDate } from '../domain/calendar.js';
+import { createRecord, parseValue, previousRecord, progress } from '../domain/records.js';
+import { colorStrip } from './cards.js';
+import { daySlots, renderDay } from './dayView.js';
+import { extrasSlots, renderExtras } from './extrasView.js';
+
+const TABS = [['lunes', 'Lun'], ['martes', 'Mar'], ['miercoles', 'Mié'], ['jueves', 'Jue'], ['viernes', 'Vie'], ['extras', 'Extras']];
+const $ = (selector) => document.querySelector(selector);
+
+export function createScreen({ weeks, initialWeek, initialDay, repository, exportTxt, importTxt }) {
+  const state = { week: initialWeek, day: initialDay };
+  let slots = [];
+  let toastTimer;
+
+  function toast(message, isError = false) {
+    const el = $('#toast');
+    el.textContent = message;
+    el.className = isError ? 'show error' : 'show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = ''; }, isError ? 5000 : 1400);
+  }
+
+  const blank = (slot) => createRecord(state.week, slot);
+
+  function renderHeader() {
+    const years = [...new Set(weeks.map((w) => w.year))];
+    $('#year').innerHTML = years.map((y) => `<option${y === state.week.year ? ' selected' : ''}>${y}</option>`).join('');
+    $('#week').innerHTML = weeks.filter((w) => w.year === state.week.year).map((w) =>
+      `<option value="${w.start}"${w === state.week ? ' selected' : ''}>Semana ${w.number}</option>`).join('');
+    $('#range').textContent = `${shortDate(state.week.start)} al ${shortDate(state.week.end)}`;
+    const index = weeks.indexOf(state.week);
+    $('#prev').disabled = index === 0;
+    $('#next').disabled = index === weeks.length - 1;
+    $('#tabs').innerHTML = TABS.map(([id, label]) => {
+      const date = DAYS.includes(id) ? Number(dateOf(state.week, id).slice(8)) : '+';
+      return `<button type="button" data-day="${id}" aria-pressed="${id === state.day}"><span>${label}</span><b>${date}</b></button>`;
+    }).join('');
+  }
+
+  function renderProgress() {
+    const el = $('.progress');
+    if (!el) return;
+    const { done, total } = progress(slots.filter((s) => s.type === 'ejercicio'), (s) => repository.get(blank(s)));
+    el.textContent = `${done} de ${total} ejercicios hechos`;
+    $('progress').value = done;
+  }
+
+  function render() {
+    const { program, number } = state.week;
+    const records = repository.all();
+    const lookup = (slot) => ({ record: repository.get(blank(slot)), previous: previousRecord(records, blank(slot)) });
+    slots = state.day === 'extras' ? extrasSlots(program, number) : daySlots(program, state.day);
+    renderHeader();
+    $('#content').innerHTML = state.day === 'extras' ? renderExtras(program, number, slots, lookup) : renderDay(program, state.day, slots, lookup);
+    renderProgress();
+  }
+
+  function go(change) {
+    Object.assign(state, change);
+    render();
+    scrollTo(0, 0);
+  }
+
+  function saveField(input) {
+    const slot = slots.find((s) => s.id === input.dataset.slot);
+    if (!slot) return;
+    const record = repository.get(blank(slot)) ?? blank(slot);
+    const { field } = input.dataset;
+    if (field === 'done') record.done = input.checked;
+    if (field === 'note') record.note = input.value;
+    if (field === 'unit') record.unit = input.value;
+    if (field === 'value') {
+      const value = parseValue(input.value);
+      input.setAttribute('aria-invalid', String(value === null));
+      if (value === null) return toast('Escribe solo números, por ejemplo 22.5', true);
+      record.value = value;
+      if (slot.type === 'estiramiento') record.done = true;
+    }
+    if (field === 'value' || field === 'unit') {
+      const select = input.closest('.value')?.querySelector('select');
+      record.unit = select?.value ?? slot.units[0];
+    }
+    try {
+      repository.save(record);
+    } catch {
+      return toast('No se pudo guardar. Exporta tu .txt y libera espacio.', true);
+    }
+    if (field === 'done') {
+      document.querySelector(`[data-card="${slot.id}"]`).classList.toggle('is-done', record.done);
+      renderProgress();
+    }
+    toast('Guardado');
+  }
+
+  function bind() {
+    $('#content').addEventListener('input', (e) => e.target.dataset.slot && saveField(e.target));
+    $('#tabs').addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (button) go({ day: button.dataset.day });
+    });
+    $('#week').addEventListener('change', (e) => go({ week: weeks.find((w) => w.start === e.target.value) }));
+    $('#year').addEventListener('change', (e) => go({ week: weeks.find((w) => w.year === Number(e.target.value)) }));
+    $('#prev').addEventListener('click', () => go({ week: weeks[weeks.indexOf(state.week) - 1] }));
+    $('#next').addEventListener('click', () => go({ week: weeks[weeks.indexOf(state.week) + 1] }));
+    $('#menu-open').addEventListener('click', () => $('#menu').showModal());
+    $('#menu').addEventListener('click', (e) => (e.target.id === 'menu' || e.target.closest('[data-close]')) && $('#menu').close());
+    $('#export').addEventListener('click', async () => {
+      const message = await exportTxt();
+      if (message) { $('#menu').close(); toast(message); }
+    });
+    $('#import').addEventListener('change', async (e) => {
+      const [file] = e.target.files;
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const count = await importTxt(file, (n) => confirm(`Se importarán ${n} registros. Si alguno ya existe, se reemplaza. ¿Continuar?`));
+        if (count === null) return;
+        $('#menu').close();
+        render();
+        toast(`${count} registros importados`);
+      } catch (error) {
+        $('#menu').close();
+        toast(error.message, true);
+      }
+    });
+  }
+
+  return {
+    render,
+    start() {
+      $('#legend').innerHTML = Object.keys(COLORS).map((c) => colorStrip(c)).join('')
+        + `<p class="hint">Los ejercicios con estos colores son los más importantes.</p><p class="hint">${RULES.buttwink}</p>`;
+      bind();
+      render();
+    },
+  };
+}

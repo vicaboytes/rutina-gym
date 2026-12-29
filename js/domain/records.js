@@ -1,0 +1,44 @@
+// Registros de entrenamiento: identidad, creación y consultas. Sin DOM.
+import { dateOf } from './calendar.js';
+
+/**
+ * Un registro es una casilla de la rutina en una semana.
+ * type: ejercicio | core | cardio | estiramiento | evaluacion
+ * day: día de la semana, o "sesion-1", "sesion-2"... en los extras.
+ */
+export function createRecord(week, { type, day, order, exercise }) {
+  return {
+    program: week.program.id, type, year: week.year, week: week.number, date: dateOf(week, day),
+    day, order, exercise, value: '', unit: '', done: false, note: '',
+  };
+}
+
+export const recordId = (r) => [r.program, r.week, r.type, r.day, r.order, r.exercise].join('|');
+
+export const isEmpty = (r) => r.value === '' && !r.done && r.note === '';
+
+const sameSlot = (a, b) =>
+  a.program === b.program && a.type === b.type && a.day === b.day && a.order === b.order && a.exercise === b.exercise;
+
+/**
+ * Último valor anotado antes de esta semana. Prefiere la misma casilla de la
+ * misma rutina; si no hay, busca el mismo ejercicio en una rutina anterior.
+ */
+export function previousRecord(records, current) {
+  const earlier = records
+    .filter((r) => r.type === current.type && r.exercise === current.exercise && r.value !== '')
+    .filter((r) => r.year < current.year || (r.year === current.year && r.week < current.week))
+    .sort((a, b) => b.year - a.year || b.week - a.week || b.date.localeCompare(a.date));
+  return earlier.find((r) => sameSlot(r, current)) ?? earlier.find((r) => r.program !== current.program) ?? null;
+}
+
+/** Normaliza un peso escrito: acepta coma decimal; null si no es válido. */
+export function parseValue(text) {
+  const clean = String(text).trim().replace(',', '.');
+  if (clean === '') return '';
+  return /^\d{1,4}(\.\d{0,2})?$/.test(clean) ? String(Number(clean)) : null;
+}
+
+export function progress(slots, find) {
+  return { done: slots.filter((s) => find(s)?.done).length, total: slots.length };
+}
