@@ -96,6 +96,8 @@ export function createScreen({ weeks, initialWeek, initialDay, repository, expor
 
   function bind() {
     $('#content').addEventListener('input', (e) => e.target.dataset.slot && saveField(e.target));
+    // Los errores de imagen no burbujean: se escuchan en captura.
+    $('#content').addEventListener('error', (e) => e.target.matches('.frame img') && e.target.remove(), true);
     $('#tabs').addEventListener('click', (e) => {
       const button = e.target.closest('button');
       if (button) go({ day: button.dataset.day });

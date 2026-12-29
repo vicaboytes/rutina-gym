@@ -1,6 +1,7 @@
 // Fragmentos de pantalla reutilizables. Reciben datos y devuelven HTML.
 import { COLORS } from '../data/legend.js';
 import { EXERCISES } from '../data/exercises.js';
+import { PHOTOS } from '../data/photos.js';
 import { POSES } from '../data/poses.js';
 import { esc } from './html.js';
 import { renderFigure } from './figure.js';
@@ -8,9 +9,14 @@ import { renderFigure } from './figure.js';
 export function figurePair(exerciseId) {
   const { name, figure } = EXERCISES[exerciseId];
   const pose = POSES[figure];
-  const frame = (key, label) =>
-    `<figure class="figure">${renderFigure(pose, pose[key], esc(`${name}: ${label.toLowerCase()}`))}<figcaption>${label}</figcaption></figure>`;
-  return `<div class="figures">${frame('start', 'Inicio')}${frame('end', 'Fin')}</div>`;
+  const photo = PHOTOS[exerciseId];
+  // La foto cubre a la figura; si no carga, se quita y la figura queda visible.
+  const frame = (key, label) => {
+    const alt = esc(`${name}: ${label.toLowerCase()}`);
+    const image = photo ? `<img src="${photo[key]}" alt="${alt}" crossorigin="anonymous" loading="lazy" decoding="async">` : '';
+    return `<figure class="figure"><div class="frame">${renderFigure(pose, pose[key], alt)}${image}</div><figcaption>${label}</figcaption></figure>`;
+  };
+  return `<div class="figures">${frame('start', 'Inicio')}${frame('end', 'Fin')}</div>${photo?.note ? `<p class="hint">${photo.note}</p>` : ''}`;
 }
 
 export const colorStrip = (color, prefix = '') =>

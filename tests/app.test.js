@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { EXERCISES } from '../js/data/exercises.js';
 import { COLORS } from '../js/data/legend.js';
+import { PHOTOS } from '../js/data/photos.js';
 import { POSES, STRETCH_POSES } from '../js/data/poses.js';
 import { PROGRAMS } from '../js/data/programs/index.js';
 import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
@@ -51,6 +52,10 @@ test('la rutina tiene 49 ejercicios y todo lo que referencia existe', () => {
     }
     for (const m of program.stretching.muscles) for (const n of [1, 2, 3]) assert.ok(STRETCH_POSES[`${m.id}-${n}`]);
   }
+});
+
+test('cada foto pertenece a un ejercicio del catálogo', () => {
+  for (const id of Object.keys(PHOTOS)) assert.ok(EXERCISES[id], id);
 });
 
 test('las figuras se dibujan sin valores inválidos', () => {
