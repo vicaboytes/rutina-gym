@@ -107,3 +107,7 @@ dialog::backdrop { background: rgb(2 6 23 / .6); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.error { background: var(--error); color: #fff; border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+@media (max-width: 359px) {
+  .bar { gap: .2rem; }
+  #week, #year { font-size: .82rem; padding: 0 .1rem; }
+}
