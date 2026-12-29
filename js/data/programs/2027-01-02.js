@@ -32,7 +32,7 @@ export default {
         ex('curl-maquina', 'Bíceps', '4 series, peso máximo, 6 rep', 'rojo', t7),
         ex('concentrado-una-mano', 'Bíceps', FAIL, 'rojo', t7),
         ex('dominada-supina', 'Bíceps', FAIL, 'rojo', { extra }),
-        ex('trapecio-isometrico', 'Trapecio', '45 segundos de contracción continua, 4 veces', null, {
+        ex('trapecio-isometrico', 'Trapecio', '45 segundos de contracción continua, 4 veces', 'verde', { // verde por indicación del usuario; el PDF no trae color el lunes
           note: 'Es literal agarrar las mancuernas, levantar el peso un poco con contracción de trapecio y mantener los 30 seg.',
         }),
         ex('jalon-frente-abierto', 'Espalda', R8, 'verde', t7),

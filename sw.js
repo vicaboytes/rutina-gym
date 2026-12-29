@@ -1,6 +1,6 @@
 // Permite abrir la página sin internet.
 // Sube VERSION cada vez que cambie cualquier archivo; si no, el celular sigue con la copia anterior.
-const VERSION = '3';
+const VERSION = '4';
 const CACHE = `rutina-gym-${VERSION}`;
 const PHOTO_CACHE = 'rutina-fotos'; // sobrevive a los cambios de versión
 const PHOTO_HOST = 'cdn.jsdelivr.net';
