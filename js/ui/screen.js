@@ -4,6 +4,7 @@ import { COLORS, RULES } from '../data/legend.js';
 import { buildInsights } from '../domain/insights.js';
 import { dateOf, shortDate } from '../domain/calendar.js';
 import { createRecord, parseValue, previousRecord, progress, weeklyCount } from '../domain/records.js';
+import { sampleRecords } from '../domain/sample.js';
 import { colorStrip } from './cards.js';
 import { bindTips } from './charts.js';
 import { daySlots, renderDay } from './dayView.js';
@@ -13,7 +14,7 @@ const TABS = [['lunes', 'Lun'], ['martes', 'Mar'], ['miercoles', 'Mié'], ['juev
 const $ = (selector) => document.querySelector(selector);
 
 export function createScreen({ weeks, today, initialWeek, initialDay, repository, exportTxt, importTxt }) {
-  const state = { week: initialWeek, day: initialDay, view: 'entrenar', exerciseKey: null };
+  const state = { week: initialWeek, day: initialDay, view: 'entrenar', exerciseKey: null, sample: false };
   let slots = [];
   let toastTimer;
 
@@ -53,7 +54,8 @@ export function createScreen({ weeks, today, initialWeek, initialDay, repository
   function renderDashboard() {
     const { program, number, end } = state.week;
     slots = [];
-    $('#content').innerHTML = renderProgress(buildInsights(program, repository.all(), number), { isPast: end < today, exerciseKey: state.exerciseKey });
+    const records = state.sample ? sampleRecords(weeks.filter((w) => w.program === program)) : repository.all();
+    $('#content').innerHTML = renderProgress(buildInsights(program, records, number), { isPast: end < today, exerciseKey: state.exerciseKey, isSample: state.sample });
   }
 
   function renderTraining() {
@@ -79,6 +81,12 @@ export function createScreen({ weeks, today, initialWeek, initialDay, repository
     Object.assign(state, change);
     render();
     scrollTo(0, 0);
+  }
+
+  /** Entra o sale del tablero con datos simulados, a mitad de la rutina. */
+  function toggleSample(on) {
+    const own = weeks.filter((w) => w.program === state.week.program);
+    go({ view: 'progreso', sample: on, exerciseKey: null, week: on ? own[own.length >> 1] : initialWeek });
   }
 
   function saveField(input) {
@@ -122,7 +130,11 @@ export function createScreen({ weeks, today, initialWeek, initialDay, repository
     });
     document.addEventListener('click', (e) => {
       const button = e.target.closest('[data-view]');
-      if (button) go({ view: button.dataset.view });
+      if (button) go(state.sample ? { view: button.dataset.view, sample: false, exerciseKey: null, week: initialWeek } : { view: button.dataset.view });
+      const sample = e.target.closest('[data-sample]');
+      if (!sample) return;
+      $('#menu').close();
+      toggleSample(sample.dataset.sample === 'on');
     });
     bindTips($('#content'), $('#tip'));
     // Los errores de imagen no burbujean: se escuchan en captura.
@@ -160,11 +172,12 @@ export function createScreen({ weeks, today, initialWeek, initialDay, repository
 
   return {
     render,
-    start() {
+    start({ sample = false } = {}) {
       $('#legend').innerHTML = Object.keys(COLORS).map((c) => colorStrip(c)).join('')
         + `<p class="hint">Los ejercicios con estos colores son los más importantes.</p><p class="hint">${RULES.buttwink}</p>`;
       bind();
-      render();
+      if (sample) toggleSample(true);
+      else render();
     },
   };
 }

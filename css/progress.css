@@ -61,3 +61,7 @@ thead th { border-top: 0; color: var(--muted); font-weight: 600; }
 tbody th { font-weight: 500; }
 tbody th small { display: block; color: var(--muted); }
 td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sample { display: flex; align-items: center; gap: .8rem; background: #ffe600; color: #1f1a00; border-radius: 12px; padding: .7rem .8rem; margin-bottom: .75rem; font-size: .92rem; }
+.sample p { flex: 1; }
+.sample button { background: #1f1a00; color: #fff; border: 0; padding: 0 1rem; font-weight: 600; }

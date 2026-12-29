@@ -1,6 +1,6 @@
 // Permite abrir la página sin internet.
 // Sube VERSION cada vez que cambie cualquier archivo; si no, el celular sigue con la copia anterior.
-const VERSION = '5';
+const VERSION = '6';
 const CACHE = `rutina-gym-${VERSION}`;
 const PHOTO_CACHE = 'rutina-fotos'; // sobrevive a los cambios de versión
 const PHOTO_HOST = 'cdn.jsdelivr.net';
@@ -11,7 +11,7 @@ const FILES = [
   'js/app.js',
   'js/data/exercises.js', 'js/data/legend.js', 'js/data/photos.js', 'js/data/poses.js',
   'js/data/programs/index.js', 'js/data/programs/2027-01-02.js',
-  'js/domain/calendar.js', 'js/domain/insights.js', 'js/domain/records.js',
+  'js/domain/calendar.js', 'js/domain/insights.js', 'js/domain/records.js', 'js/domain/sample.js',
   'js/storage/files.js', 'js/storage/offlinePhotos.js', 'js/storage/recordRepository.js', 'js/storage/txt.js',
   'js/ui/cards.js', 'js/ui/charts.js', 'js/ui/dayView.js', 'js/ui/extraSections.js', 'js/ui/figure.js', 'js/ui/html.js', 'js/ui/progressView.js', 'js/ui/screen.js',
 ];

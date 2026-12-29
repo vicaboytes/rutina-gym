@@ -119,13 +119,15 @@ function tablePanel({ exercises }) {
   return rows && `<details class="panel"><summary>Ver todos los pesos</summary><table><thead><tr><th scope="col">Ejercicio</th><th scope="col">Primero</th><th scope="col">Último</th><th scope="col">Cambio</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 
-export function renderProgress(insights, { isPast, exerciseKey }) {
+export function renderProgress(insights, { isPast, exerciseKey, isSample = false }) {
   if (!insights.hasData) {
     return `<section class="panel hero"><h2>Aquí verás tu progreso</h2>
       <p>Anota pesos o marca "Hecho" mientras entrenas. Con la primera semana verás qué tan constante eres; desde la segunda, si vas más fuerte.</p>
-      <button type="button" class="action primary" data-view="entrenar">Ir a entrenar</button></section>`;
+      <button type="button" class="action primary" data-view="entrenar">Ir a entrenar</button>
+      <button type="button" class="action" data-sample="on">Ver un ejemplo</button></section>`;
   }
   return [
+    isSample ? '<section class="sample"><p><strong>Datos de ejemplo.</strong> Son simulados: no son tuyos ni se guardan. Cambia de semana arriba para ver cómo evoluciona.</p><button type="button" data-sample="off">Salir</button></section>' : '',
     hero(insights), nextSteps(insights), weekPanel(insights, isPast), consistencyPanel(insights),
     musclePanel(insights), exercisePanel(insights, exerciseKey), testsPanel(insights), tablePanel(insights),
   ].join('');

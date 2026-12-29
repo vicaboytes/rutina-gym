@@ -9,6 +9,7 @@ import { PROGRAMS } from '../js/data/programs/index.js';
 import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
 import { buildInsights, compare, toKg } from '../js/domain/insights.js';
 import { createRecord, parseValue, previousRecord, weeklyCount } from '../js/domain/records.js';
+import { sampleRecords } from '../js/domain/sample.js';
 import { createRecordRepository } from '../js/storage/recordRepository.js';
 import { fromTxt, toTxt } from '../js/storage/txt.js';
 import { daySlots } from '../js/ui/dayView.js';
@@ -164,4 +165,18 @@ test('tablero: se dibuja en todos los estados', () => {
   for (const records of cases) for (const week of [1, 3, 8]) {
     assert.doesNotMatch(renderProgress(buildInsights(january, records, week), { isPast: false, exerciseKey: null }), /NaN|undefined|Infinity|null/);
   }
+});
+
+test('datos de ejemplo: válidos, estables y con tablero completo', () => {
+  const own = weeks.filter((w) => w.program === january);
+  const sample = sampleRecords(own);
+  assert.deepEqual(sample, sampleRecords(own));
+  assert.deepEqual(fromTxt(toTxt(sample)).length, sample.length);
+  for (const w of own) {
+    const i = buildInsights(january, sample, w.number);
+    assert.doesNotMatch(renderProgress(i, { isPast: false, exerciseKey: null, isSample: true }), /NaN|undefined|Infinity|null/);
+    assert.ok(i.weekly.every((x) => x.done <= x.total));
+  }
+  const end = buildInsights(january, sample, 8);
+  assert.ok(end.strength.up > end.strength.down && end.bests.length && end.stalled.length);
 });

@@ -27,7 +27,7 @@ const screen = createScreen({
   },
 });
 
-screen.start();
+screen.start({ sample: location.hash === '#ejemplo' });
 addEventListener('storage', screen.render); // cambios hechos en otra pestaña
 navigator.storage?.persist?.(); // pide al navegador no borrar los datos
 navigator.serviceWorker?.register('./sw.js');
