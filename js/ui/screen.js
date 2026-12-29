@@ -1,13 +1,12 @@
 // Controla la pantalla: selección, dibujo y eventos.
 // Recibe sus dependencias; no sabe dónde ni cómo se guardan los datos.
 import { COLORS, RULES } from '../data/legend.js';
-import { DAYS, dateOf, shortDate } from '../domain/calendar.js';
-import { createRecord, parseValue, previousRecord, progress } from '../domain/records.js';
+import { dateOf, shortDate } from '../domain/calendar.js';
+import { createRecord, parseValue, previousRecord, progress, weeklyCount } from '../domain/records.js';
 import { colorStrip } from './cards.js';
 import { daySlots, renderDay } from './dayView.js';
-import { extrasSlots, renderExtras } from './extrasView.js';
 
-const TABS = [['lunes', 'Lun'], ['martes', 'Mar'], ['miercoles', 'Mié'], ['jueves', 'Jue'], ['viernes', 'Vie'], ['extras', 'Extras']];
+const TABS = [['lunes', 'Lun'], ['martes', 'Mar'], ['miercoles', 'Mié'], ['jueves', 'Jue'], ['viernes', 'Vie'], ['sabado', 'Sáb'], ['domingo', 'Dom']];
 const $ = (selector) => document.querySelector(selector);
 
 export function createScreen({ weeks, initialWeek, initialDay, repository, exportTxt, importTxt }) {
@@ -34,13 +33,13 @@ export function createScreen({ weeks, initialWeek, initialDay, repository, expor
     const index = weeks.indexOf(state.week);
     $('#prev').disabled = index === 0;
     $('#next').disabled = index === weeks.length - 1;
-    $('#tabs').innerHTML = TABS.map(([id, label]) => {
-      const date = DAYS.includes(id) ? Number(dateOf(state.week, id).slice(8)) : '+';
-      return `<button type="button" data-day="${id}" aria-pressed="${id === state.day}"><span>${label}</span><b>${date}</b></button>`;
-    }).join('');
+    $('#tabs').innerHTML = TABS.map(([id, label]) =>
+      `<button type="button" data-day="${id}" aria-pressed="${id === state.day}"><span>${label}</span><b>${Number(dateOf(state.week, id).slice(8))}</b></button>`).join('');
   }
 
   function renderProgress() {
+    const cardio = $('.cardio-week');
+    if (cardio) cardio.textContent = `Esta semana: ${weeklyCount(repository.all(), state.week, 'cardio')} de ${state.week.program.cardio.weeklyGoal} días hechos`;
     const el = $('.progress');
     if (!el) return;
     const { done, total } = progress(slots.filter((s) => s.type === 'ejercicio'), (s) => repository.get(blank(s)));
@@ -52,9 +51,9 @@ export function createScreen({ weeks, initialWeek, initialDay, repository, expor
     const { program, number } = state.week;
     const records = repository.all();
     const lookup = (slot) => ({ record: repository.get(blank(slot)), previous: previousRecord(records, blank(slot)) });
-    slots = state.day === 'extras' ? extrasSlots(program, number) : daySlots(program, state.day);
+    slots = daySlots(program, state.day, number);
     renderHeader();
-    $('#content').innerHTML = state.day === 'extras' ? renderExtras(program, number, slots, lookup) : renderDay(program, state.day, slots, lookup);
+    $('#content').innerHTML = renderDay(program, state.day, slots, lookup);
     renderProgress();
   }
 

@@ -1,5 +1,5 @@
 // Semanas y fechas de las rutinas. Sin DOM ni almacenamiento.
-export const DAYS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'];
+export const DAYS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 const DAY_MS = 86400000;
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -30,13 +30,13 @@ export function currentWeek(weeks, today) {
   return weeks.find((w) => today <= w.end) ?? weeks[weeks.length - 1];
 }
 
-/** Pestaña del día; en fin de semana, "extras". */
+/** Nombre del día de una fecha. */
 export function currentDay(today) {
   const index = (new Date(parse(today)).getUTCDay() + 6) % 7;
-  return DAYS[index] ?? 'extras';
+  return DAYS[index];
 }
 
-export const dateOf = (week, day) => addDays(week.start, Math.max(DAYS.indexOf(day), 0));
+export const dateOf = (week, day) => addDays(week.start, DAYS.indexOf(day));
 
 export function shortDate(iso) {
   const [, m, d] = iso.split('-').map(Number);

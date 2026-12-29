@@ -41,7 +41,9 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--acc
 summary::before { content: '▸'; margin-right: .4rem; }
 details[open] > summary::before { content: '▾'; }
 details p + p { margin-top: .5rem; }
-.session > summary { font-size: 1.05rem; }
+.section-title { padding: .3rem .3rem .7rem; }
+.cards + .section-title { margin-top: 1.2rem; }
+.cardio-week { font-weight: 700; }
 
 .cards, .card, .intro { grid-template-columns: minmax(0, 1fr); }
 .cards { display: grid; gap: .75rem; }
@@ -82,9 +84,6 @@ figcaption, .option b { display: block; text-align: center; font-size: .82rem; f
 .done input:checked + span::before { content: '✓ '; white-space: pre; }
 .done span { grid-auto-flow: column; }
 
-.rows { display: grid; gap: .5rem; }
-.row { display: flex; gap: .6rem; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .7rem; }
-.row .value { flex: 1; }
 
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { font-weight: 700; padding: 0 0 .4rem; }

@@ -4,7 +4,6 @@ import { dateOf } from './calendar.js';
 /**
  * Un registro es una casilla de la rutina en una semana.
  * type: ejercicio | core | cardio | estiramiento | evaluacion
- * day: día de la semana, o "sesion-1", "sesion-2"... en los extras.
  */
 export function createRecord(week, { type, day, order, exercise }) {
   return {
@@ -38,6 +37,10 @@ export function parseValue(text) {
   if (clean === '') return '';
   return /^\d{1,4}(\.\d{0,2})?$/.test(clean) ? String(Number(clean)) : null;
 }
+
+/** Sesiones hechas de un tipo en una semana. */
+export const weeklyCount = (records, week, type) =>
+  records.filter((r) => r.program === week.program.id && r.week === week.number && r.type === type && r.done).length;
 
 export function progress(slots, find) {
   return { done: slots.filter((s) => find(s)?.done).length, total: slots.length };

@@ -6,9 +6,10 @@ import { COLORS } from '../js/data/legend.js';
 import { POSES, STRETCH_POSES } from '../js/data/poses.js';
 import { PROGRAMS } from '../js/data/programs/index.js';
 import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
-import { createRecord, parseValue, previousRecord } from '../js/domain/records.js';
+import { createRecord, parseValue, previousRecord, weeklyCount } from '../js/domain/records.js';
 import { createRecordRepository } from '../js/storage/recordRepository.js';
 import { fromTxt, toTxt } from '../js/storage/txt.js';
+import { daySlots } from '../js/ui/dayView.js';
 import { renderFigure } from '../js/ui/figure.js';
 
 const weeks = listWeeks(PROGRAMS);
@@ -34,12 +35,12 @@ test('semana y día actuales, también fuera del periodo', () => {
   assert.equal(currentWeek(only, '2027-01-11').number, 2);
   assert.equal(currentWeek(only, '2027-03-01').number, 8);
   assert.equal(currentDay('2027-01-06'), 'miercoles');
-  assert.equal(currentDay('2027-01-09'), 'extras');
+  assert.equal(currentDay('2027-01-09'), 'sabado');
 });
 
 test('la rutina tiene 49 ejercicios y todo lo que referencia existe', () => {
-  const counts = DAYS.map((d) => january.days[d].exercises.length);
-  assert.deepEqual(counts, [10, 9, 9, 12, 9]);
+  const counts = DAYS.map((d) => january.days[d]?.exercises.length ?? 0);
+  assert.deepEqual(counts, [10, 9, 9, 12, 9, 0, 0]);
   for (const program of PROGRAMS) {
     assert.equal(currentDay(program.start), 'lunes');
     for (const day of Object.values(program.days)) {
@@ -69,6 +70,22 @@ test('una rutina nueva recupera el historial del mismo ejercicio', () => {
   const all = listWeeks([january, march]);
   assert.equal(currentWeek(all, '2027-03-01').number, 9);
   assert.equal(previousRecord([rec(all[7])], createRecord(all[8], slot({ day: 'martes', order: 2 }))).value, '40');
+});
+
+test('los extras aparecen en su día', () => {
+  const types = (day, week) => [...new Set(daySlots(january, day, week).map((s) => s.type))];
+  assert.deepEqual(types('lunes', 1), ['ejercicio', 'core', 'evaluacion', 'cardio']);
+  assert.deepEqual(types('martes', 8), ['ejercicio', 'evaluacion', 'cardio']);
+  assert.deepEqual(types('jueves', 1), ['ejercicio', 'cardio']);
+  assert.deepEqual(types('viernes', 2), ['ejercicio', 'core', 'cardio']);
+  for (const d of ['sabado', 'domingo']) assert.deepEqual(types(d, 1), ['estiramiento']);
+  const evaluated = DAYS.flatMap((d) => daySlots(january, d, 1).filter((s) => s.type === 'evaluacion'));
+  assert.equal(evaluated.length, 3);
+});
+
+test('el cardio se cuenta por semana', () => {
+  const walk = (week, day) => ({ ...createRecord(week, { type: 'cardio', day, order: 1, exercise: 'caminata' }), done: true });
+  assert.equal(weeklyCount([walk(weeks[0], 'lunes'), walk(weeks[0], 'jueves'), walk(weeks[1], 'lunes')], weeks[0], 'cardio'), 2);
 });
 
 test('validación de pesos', () => {

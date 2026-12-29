@@ -113,22 +113,23 @@ export default {
   coreNote: '30 segundos continuos de plancha por descansos de 1 minuto, o 1 minuto 30 máximo, hasta completar los 5 min. Core 3 días a la semana, repartidos como quieras, después de tu entreno.',
   cardio: {
     exercise: 'caminata',
-    sessions: 4,
+    days: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], // el PDF no fija días
+    weeklyGoal: 4,
     text: '30 a 45 min de caminata rápida, continuos: mismo ejercicio, sin cambiarse ni parar.',
     frequency: 'De 3 a 4 días por semana, de preferencia en ayunas. Si no se puede, después de la sesión de gym.',
     intensity: 'Moderada (escala de Borg): que puedas tararear una canción, pero no mantener una conversación fluida. Es una percepción individual, no te compares. Si te sientes muy bien, a partir de la 3.ª semana empieza con un trote ligero.',
   },
   evaluation: {
     weeks: [1, 8],
-    text: 'Hazlas en días diferentes, en el día de pierna y en el de espalda. Se repiten la última semana, antes de la consulta.',
+    text: 'Las 3 evaluaciones van en días diferentes. Se repiten la última semana, antes de la consulta.',
     tests: [
-      { exercise: 'sentadilla-libre', name: 'Sentadilla libre con peso', units: ['kg', 'lb'], text: 'Una serie de 8 repeticiones súper bien hechas con el peso máximo. Cuenta la barra y los discos de los 2 lados; anota solo el total.' },
-      { exercise: 'dominada-libre', name: 'Dominada libre', units: ['reps'], text: 'Una serie de dominadas estrictas: hasta abajo y que la barbilla pase la barra. Anota el máximo de seguidas bien hechas.' },
-      { exercise: 'lagartija', name: 'Lagartija perfecta', units: ['reps'], text: 'El mayor número seguido, al fallo, sin importar el tiempo. El pecho toca el suelo y arriba extiendes por completo los codos.' },
+      { day: 'martes', exercise: 'sentadilla-libre', name: 'Sentadilla libre con peso', units: ['kg', 'lb'], text: 'Una serie de 8 repeticiones súper bien hechas con el peso máximo. Cuenta la barra y los discos de los 2 lados; anota solo el total.' },
+      { day: 'lunes', exercise: 'dominada-libre', name: 'Dominada libre', units: ['reps'], text: 'Una serie de dominadas estrictas: hasta abajo y que la barbilla pase la barra. Anota el máximo de seguidas bien hechas.' },
+      { day: 'viernes', exercise: 'lagartija', name: 'Lagartija perfecta', units: ['reps'], text: 'El mayor número seguido, al fallo, sin importar el tiempo. El pecho toca el suelo y arriba extiendes por completo los codos.' },
     ],
   },
   stretching: {
-    sessions: 2,
+    days: ['sabado', 'domingo'],
     text: 'Sesión de 45 minutos, 2 veces a la semana, en otro día, no en los de entrenamiento. 5 min por músculo: 30 seg, relajas y otra vez, así los 5 min. Escoge una opción por músculo y cámbiala cada vez.',
     muscles: [
       { id: 'isquio', name: 'Isquiotibial' },

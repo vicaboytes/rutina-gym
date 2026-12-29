@@ -1,6 +1,6 @@
 // Permite abrir la página sin internet.
 // Sube VERSION cada vez que cambie cualquier archivo; si no, el celular sigue con la copia anterior.
-const VERSION = '1';
+const VERSION = '2';
 const CACHE = `rutina-gym-${VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
@@ -11,7 +11,7 @@ const FILES = [
   'js/data/programs/index.js', 'js/data/programs/2027-01-02.js',
   'js/domain/calendar.js', 'js/domain/records.js',
   'js/storage/files.js', 'js/storage/recordRepository.js', 'js/storage/txt.js',
-  'js/ui/cards.js', 'js/ui/dayView.js', 'js/ui/extrasView.js', 'js/ui/figure.js', 'js/ui/html.js', 'js/ui/screen.js',
+  'js/ui/cards.js', 'js/ui/dayView.js', 'js/ui/extraSections.js', 'js/ui/figure.js', 'js/ui/html.js', 'js/ui/screen.js',
 ];
 
 self.addEventListener('install', (event) => {
