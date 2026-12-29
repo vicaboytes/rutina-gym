@@ -12,7 +12,7 @@
   }
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 1rem/1.45 system-ui, sans-serif; padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+body { background: var(--bg); color: var(--text); font: 1rem/1.45 system-ui, sans-serif; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 button, select, input { font: inherit; color: inherit; }
 button, select, .action { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 button, .action, label { cursor: pointer; touch-action: manipulation; }
@@ -105,7 +105,7 @@ dialog::backdrop { background: rgb(2 6 23 / .6); }
 .action.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .action input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
-#toast { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; background: var(--text); color: var(--surface); padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; max-width: 92vw; }
+#toast { position: fixed; left: 50%; bottom: calc(4.9rem + env(safe-area-inset-bottom)); transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; background: var(--text); color: var(--surface); padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; max-width: 92vw; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.error { background: var(--error); color: #fff; border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

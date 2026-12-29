@@ -7,11 +7,13 @@ import { PHOTOS } from '../js/data/photos.js';
 import { POSES, STRETCH_POSES } from '../js/data/poses.js';
 import { PROGRAMS } from '../js/data/programs/index.js';
 import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
+import { buildInsights, compare, toKg } from '../js/domain/insights.js';
 import { createRecord, parseValue, previousRecord, weeklyCount } from '../js/domain/records.js';
 import { createRecordRepository } from '../js/storage/recordRepository.js';
 import { fromTxt, toTxt } from '../js/storage/txt.js';
 import { daySlots } from '../js/ui/dayView.js';
 import { renderFigure } from '../js/ui/figure.js';
+import { renderProgress } from '../js/ui/progressView.js';
 
 const weeks = listWeeks(PROGRAMS);
 const [january] = PROGRAMS;
@@ -123,5 +125,43 @@ test('sw.js incluye todos los archivos de la página', () => {
     for (const f of readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true })) {
       if (/\.\w+$/.test(f)) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f}`);
     }
+  }
+});
+
+const press = (week, value, over = {}) => rec(weeks[week - 1], { value: String(value), ...over }, slot({ day: 'lunes', order: 1, exercise: 'curl-mancuernas-banco' }));
+
+test('tablero: compara contra el primer registro y detecta máximos', () => {
+  const i = buildInsights(january, [press(1, 10), press(2, 12), rec(weeks[0]), rec(weeks[1], { value: '35' })], 2);
+  assert.deepEqual([i.strength.total, i.strength.up, i.strength.same, i.strength.down], [2, 1, 0, 1]);
+  assert.deepEqual(i.bests.map((e) => e.key), ['lunes-1']);
+  assert.equal(i.current.exercises.done, 2);
+  assert.equal(i.current.exercises.total, 49);
+  assert.equal(i.muscles[0].name, 'Bíceps');
+});
+
+test('tablero: no usa semanas posteriores a la elegida', () => {
+  const i = buildInsights(january, [press(1, 10), press(2, 12)], 1);
+  assert.equal(i.strength.total, 0);
+  assert.equal(i.weights, 1);
+});
+
+test('tablero: cambiar de kg a lb no cuenta como avance', () => {
+  const p = (value, unit) => ({ kg: toKg(value, unit), unit });
+  assert.equal(compare(p(20, 'kg'), p(45, 'lb')).trend, 'same');
+  assert.equal(compare(p(20, 'kg'), p(55, 'lb')).trend, 'up');
+  assert.equal(compare(p(20, 'kg'), p(20.25, 'kg')).trend, 'up');
+  assert.deepEqual(compare(p(0, 'kg'), p(5, 'kg')), { trend: 'up', pct: null });
+});
+
+test('tablero: sugiere subir solo en ejercicios verdes estancados', () => {
+  const red = (w) => rec(weeks[w - 1], { value: '30' }, slot({ order: 3, exercise: 'curl-maquina' }));
+  const i = buildInsights(january, [1, 2, 3].flatMap((w) => [press(w, 10), red(w)]), 3);
+  assert.deepEqual(i.stalled.map((e) => [e.key, e.weeks]), [['lunes-1', 3]]);
+});
+
+test('tablero: se dibuja en todos los estados', () => {
+  const cases = [[], [press(1, 10)], [press(1, 0), press(2, 0)], [press(1, 10), press(2, 10), press(3, 8)], [{ ...press(1, ''), value: '', done: true }]];
+  for (const records of cases) for (const week of [1, 3, 8]) {
+    assert.doesNotMatch(renderProgress(buildInsights(january, records, week), { isPast: false, exerciseKey: null }), /NaN|undefined|Infinity|null/);
   }
 });

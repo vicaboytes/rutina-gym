@@ -16,6 +16,9 @@ export const recordId = (r) => [r.program, r.week, r.type, r.day, r.order, r.exe
 
 export const isEmpty = (r) => r.value === '' && !r.done && r.note === '';
 
+/** Cuenta como realizado si se marcó "Hecho" o se anotó su valor. */
+export const isCompleted = (r) => r.done || r.value !== '';
+
 const sameSlot = (a, b) =>
   a.program === b.program && a.type === b.type && a.day === b.day && a.order === b.order && a.exercise === b.exercise;
 
@@ -38,10 +41,11 @@ export function parseValue(text) {
   return /^\d{1,4}(\.\d{0,2})?$/.test(clean) ? String(Number(clean)) : null;
 }
 
-/** Sesiones hechas de un tipo en una semana. */
+/** Sesiones registradas de un tipo en una semana. */
 export const weeklyCount = (records, week, type) =>
-  records.filter((r) => r.program === week.program.id && r.week === week.number && r.type === type && r.done).length;
+  records.filter((r) => r.program === week.program.id && r.week === week.number && r.type === type && isCompleted(r)).length;
 
 export function progress(slots, find) {
-  return { done: slots.filter((s) => find(s)?.done).length, total: slots.length };
+  const completed = (record) => record !== null && isCompleted(record);
+  return { done: slots.filter((s) => completed(find(s))).length, total: slots.length };
 }

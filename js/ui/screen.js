@@ -1,16 +1,19 @@
 // Controla la pantalla: selección, dibujo y eventos.
 // Recibe sus dependencias; no sabe dónde ni cómo se guardan los datos.
 import { COLORS, RULES } from '../data/legend.js';
+import { buildInsights } from '../domain/insights.js';
 import { dateOf, shortDate } from '../domain/calendar.js';
 import { createRecord, parseValue, previousRecord, progress, weeklyCount } from '../domain/records.js';
 import { colorStrip } from './cards.js';
+import { bindTips } from './charts.js';
 import { daySlots, renderDay } from './dayView.js';
+import { renderProgress } from './progressView.js';
 
 const TABS = [['lunes', 'Lun'], ['martes', 'Mar'], ['miercoles', 'Mié'], ['jueves', 'Jue'], ['viernes', 'Vie'], ['sabado', 'Sáb'], ['domingo', 'Dom']];
 const $ = (selector) => document.querySelector(selector);
 
-export function createScreen({ weeks, initialWeek, initialDay, repository, exportTxt, importTxt }) {
-  const state = { week: initialWeek, day: initialDay };
+export function createScreen({ weeks, today, initialWeek, initialDay, repository, exportTxt, importTxt }) {
+  const state = { week: initialWeek, day: initialDay, view: 'entrenar', exerciseKey: null };
   let slots = [];
   let toastTimer;
 
@@ -37,24 +40,39 @@ export function createScreen({ weeks, initialWeek, initialDay, repository, expor
       `<button type="button" data-day="${id}" aria-pressed="${id === state.day}"><span>${label}</span><b>${Number(dateOf(state.week, id).slice(8))}</b></button>`).join('');
   }
 
-  function renderProgress() {
+  function updateCounters() {
     const cardio = $('.cardio-week');
-    if (cardio) cardio.textContent = `Esta semana: ${weeklyCount(repository.all(), state.week, 'cardio')} de ${state.week.program.cardio.weeklyGoal} días hechos`;
+    if (cardio) cardio.textContent = `Esta semana: ${weeklyCount(repository.all(), state.week, 'cardio')} de ${state.week.program.cardio.weeklyGoal} días registrados`;
     const el = $('.progress');
     if (!el) return;
     const { done, total } = progress(slots.filter((s) => s.type === 'ejercicio'), (s) => repository.get(blank(s)));
-    el.textContent = `${done} de ${total} ejercicios hechos`;
+    el.textContent = `${done} de ${total} ejercicios registrados`;
     $('progress').value = done;
   }
 
-  function render() {
+  function renderDashboard() {
+    const { program, number, end } = state.week;
+    slots = [];
+    $('#content').innerHTML = renderProgress(buildInsights(program, repository.all(), number), { isPast: end < today, exerciseKey: state.exerciseKey });
+  }
+
+  function renderTraining() {
     const { program, number } = state.week;
     const records = repository.all();
     const lookup = (slot) => ({ record: repository.get(blank(slot)), previous: previousRecord(records, blank(slot)) });
     slots = daySlots(program, state.day, number);
-    renderHeader();
     $('#content').innerHTML = renderDay(program, state.day, slots, lookup);
-    renderProgress();
+    updateCounters();
+  }
+
+  function render() {
+    const dashboard = state.view === 'progreso';
+    renderHeader();
+    $('#tabs').hidden = dashboard;
+    $('#tip').hidden = true;
+    for (const button of document.querySelectorAll('#views button')) button.setAttribute('aria-pressed', String(button.dataset.view === state.view));
+    if (dashboard) renderDashboard();
+    else renderTraining();
   }
 
   function go(change) {
@@ -89,13 +107,24 @@ export function createScreen({ weeks, initialWeek, initialDay, repository, expor
     }
     if (field === 'done') {
       document.querySelector(`[data-card="${slot.id}"]`).classList.toggle('is-done', record.done);
-      renderProgress();
     }
+    updateCounters();
     toast('Guardado');
   }
 
   function bind() {
     $('#content').addEventListener('input', (e) => e.target.dataset.slot && saveField(e.target));
+    $('#content').addEventListener('change', (e) => {
+      if (e.target.id !== 'exercise-pick') return;
+      state.exerciseKey = e.target.value;
+      renderDashboard();
+      $('#exercise-pick').focus();
+    });
+    document.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-view]');
+      if (button) go({ view: button.dataset.view });
+    });
+    bindTips($('#content'), $('#tip'));
     // Los errores de imagen no burbujean: se escuchan en captura.
     $('#content').addEventListener('error', (e) => e.target.matches('.frame img') && e.target.remove(), true);
     $('#tabs').addEventListener('click', (e) => {

@@ -10,7 +10,7 @@ Página web para seguir la rutina semana por semana y registrar pesos desde el c
 | Carpeta | Responsabilidad |
 |---|---|
 | `js/data` | Ejercicios, posturas de las figuras y rutinas. Solo datos |
-| `js/domain` | Semanas, peso anterior y avance. Sin pantalla ni almacenamiento |
+| `js/domain` | Semanas, peso anterior, avance y conclusiones del tablero (`insights.js`). Sin pantalla ni almacenamiento |
 | `js/storage` | Guardado en el dispositivo y archivo `.txt` |
 | `js/ui` | Pantallas y figuras SVG |
 

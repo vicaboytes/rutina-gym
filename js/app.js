@@ -14,6 +14,7 @@ const repository = createRecordRepository(localStorage);
 
 const screen = createScreen({
   weeks,
+  today,
   initialWeek: currentWeek(weeks, today),
   initialDay: currentDay(today),
   repository,
