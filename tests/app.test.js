@@ -14,6 +14,7 @@ import { sampleRecords } from '../js/domain/sample.js';
 import { runMigrations } from '../js/storage/migrations.js';
 import { createRecordRepository } from '../js/storage/recordRepository.js';
 import { fromTxt, toTxt } from '../js/storage/txt.js';
+import { previousValue } from '../js/ui/cards.js';
 import { daySlots } from '../js/ui/dayView.js';
 import { renderFigure } from '../js/ui/figure.js';
 import { renderProgress } from '../js/ui/progressView.js';
@@ -228,4 +229,15 @@ test('importa archivos exportados antes de anotar repeticiones', () => {
   const drop = (line) => line.split('\t').filter((_, i) => i !== 10).join('\t');
   assert.deepEqual(fromTxt(toTxt([record])), [record]);
   assert.deepEqual(fromTxt(toTxt([record]).split('\n').map(drop).join('\n')), [{ ...record, reps: '' }]);
+});
+
+test('anterior: muestra peso y repeticiones, o solo lo que haya', () => {
+  const shown = (r) => [...previousValue(r).matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(shown(rec(weeks[0], { reps: '9' })), ['40 kg', '9 rep']);
+  assert.deepEqual(shown(rec(weeks[0])), ['40 kg']);
+  assert.deepEqual(shown(null), ['Sin registro']);
+
+  const onlyReps = rec(weeks[1], { value: '', unit: '', reps: '12' });
+  assert.deepEqual(shown(previousRecord([onlyReps], createRecord(weeks[2], slot()))), ['12 rep']);
+  assert.equal(previousRecord([rec(weeks[0]), onlyReps], createRecord(weeks[2], slot())).value, '40', 'prefiere el último peso');
 });

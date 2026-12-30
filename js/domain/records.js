@@ -25,13 +25,15 @@ const sameSlot = (a, b) =>
 /**
  * Último valor anotado antes de esta semana. Prefiere la misma casilla de la
  * misma rutina; si no hay, busca el mismo ejercicio en una rutina anterior.
+ * Sin ningún peso anotado (dominadas, por ejemplo), usa las últimas repeticiones.
  */
 export function previousRecord(records, current) {
   const earlier = records
-    .filter((r) => r.type === current.type && r.exercise === current.exercise && r.value !== '')
+    .filter((r) => r.type === current.type && r.exercise === current.exercise)
     .filter((r) => r.year < current.year || (r.year === current.year && r.week < current.week))
     .sort((a, b) => b.year - a.year || b.week - a.week || b.date.localeCompare(a.date));
-  return earlier.find((r) => sameSlot(r, current)) ?? earlier.find((r) => r.program !== current.program) ?? null;
+  const latest = (hasData) => earlier.find((r) => hasData(r) && sameSlot(r, current)) ?? earlier.find((r) => hasData(r) && r.program !== current.program);
+  return latest((r) => r.value !== '') ?? latest((r) => r.reps) ?? null;
 }
 
 /** Normaliza un peso escrito: acepta coma decimal; null si no es válido. */

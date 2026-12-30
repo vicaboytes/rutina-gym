@@ -57,5 +57,9 @@ export function doneCard(slot, record, { title, number = '', over = '' }, body) 
 export const noteField = (slotId, record) =>
   `<input class="note" type="text" maxlength="200" autocomplete="off" placeholder="Nota (opcional)" aria-label="Nota" data-slot="${slotId}" data-field="note" value="${esc(record?.note ?? '')}">`;
 
-export const previousValue = (previous) =>
-  `<div class="previous"><span>${previous ? `Semana ${previous.week}` : 'Anterior'}</span><strong>${previous ? `${esc(previous.value)} ${esc(previous.unit)}` : 'Sin registro'}</strong></div>`;
+export function previousValue(previous) {
+  const lines = previous
+    ? [previous.value !== '' && `${esc(previous.value)} ${esc(previous.unit)}`, previous.reps && `${esc(previous.reps)} rep`].filter(Boolean)
+    : ['Sin registro'];
+  return `<div class="previous"><span>${previous ? `Semana ${previous.week}` : 'Anterior'}</span><strong>${lines.map((l) => `<b>${l}</b>`).join('')}</strong></div>`;
+}
