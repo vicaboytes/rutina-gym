@@ -27,6 +27,14 @@ export function createRecordRepository(store) {
       else data[recordId(record)] = record;
       write(data);
     },
+    /** Aplica un cambio una sola vez por dispositivo. Guarda antes una copia, que también marca que ya se hizo. */
+    migrateOnce(name, change) {
+      const backup = `${KEY}.antes-de-${name}`;
+      if (store.getItem(backup)) return;
+      const data = read();
+      store.setItem(backup, JSON.stringify(data));
+      write(Object.fromEntries(change(Object.values(data)).map((r) => [recordId(r), r])));
+    },
     /** Combina registros importados; los importados ganan. */
     importAll(records) {
       const data = read();

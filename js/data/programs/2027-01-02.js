@@ -18,9 +18,9 @@ const CORE = [
 export default {
   id: '2027-01-02',
   name: 'Enero - febrero 2027',
-  start: '2027-01-04', // siempre lunes
-  firstWeek: 1,
-  weeks: 8,
+  start: '2026-12-28', // siempre lunes
+  firstWeek: 0, // la última semana de 2026 es la 0; la 1 empieza el 4 de enero
+  weeks: 9,
   setSeconds: 45,
   days: {
     lunes: {
@@ -120,7 +120,7 @@ export default {
     intensity: 'Moderada (escala de Borg): que puedas tararear una canción, pero no mantener una conversación fluida. Es una percepción individual, no te compares. Si te sientes muy bien, a partir de la 3.ª semana empieza con un trote ligero.',
   },
   evaluation: {
-    weeks: [1, 8],
+    weeks: [0, 8],
     text: 'Las 3 evaluaciones van en días diferentes. Se repiten la última semana, antes de la consulta.',
     tests: [
       { day: 'martes', exercise: 'sentadilla-libre', name: 'Sentadilla libre con peso', units: ['kg', 'lb'], text: 'Una serie de 8 repeticiones súper bien hechas con el peso máximo. Cuenta la barra y los discos de los 2 lados; anota solo el total.' },

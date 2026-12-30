@@ -4,6 +4,7 @@ import { currentDay, currentWeek, listWeeks, localISO } from './domain/calendar.
 import { PHOTO_URLS } from './data/photos.js';
 import { shareOrDownload } from './storage/files.js';
 import { savePhotosOffline } from './storage/offlinePhotos.js';
+import { runMigrations } from './storage/migrations.js';
 import { createRecordRepository } from './storage/recordRepository.js';
 import { fromTxt, toTxt } from './storage/txt.js';
 import { createScreen } from './ui/screen.js';
@@ -11,6 +12,7 @@ import { createScreen } from './ui/screen.js';
 const today = localISO(new Date());
 const weeks = listWeeks(PROGRAMS);
 const repository = createRecordRepository(localStorage);
+runMigrations(repository, weeks, today);
 
 const screen = createScreen({
   weeks,

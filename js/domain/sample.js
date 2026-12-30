@@ -6,8 +6,8 @@ const BASE_KG = {
   'Glúteo e isquiotibiales': 60, 'Pecho': 50, 'Hombro': 12, 'Tríceps': 20,
 };
 const PACE = [0.7, 0.45, 0, 0.9, 0.3, -0.2, 0.6]; // aumentos por semana; se reparten entre ejercicios
-const ATTENDANCE = [0.75, 0.86, 0.94, 0.7, 0.9, 0.96, 0.88, 1]; // parte de la rutina hecha cada semana
-const CARDIO_DAYS = [2, 3, 4, 2, 3, 4, 4, 4];
+const ATTENDANCE = [0.6, 0.75, 0.86, 0.94, 0.7, 0.9, 0.96, 0.88, 1]; // parte de la rutina hecha cada semana
+const CARDIO_DAYS = [2, 2, 3, 4, 2, 3, 4, 4, 4];
 const TESTS = [[60, 80], [6, 10], [18, 29]]; // resultado inicial y final de cada evaluación
 
 /** weeks: semanas de una sola rutina, en orden. Siempre devuelve lo mismo. */

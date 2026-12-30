@@ -1,6 +1,7 @@
 // Secciones que acompañan a un día: evaluación de fuerza, cardio y estiramiento.
 import { STRETCH_POSES } from '../data/poses.js';
-import { doneToggle, figurePair, noteField, previousValue, valueField } from './cards.js';
+import { EXERCISES } from '../data/exercises.js';
+import { doneCard, figurePair, previousValue, valueField } from './cards.js';
 import { esc } from './html.js';
 import { renderFigure } from './figure.js';
 
@@ -17,11 +18,9 @@ export function extraSlots({ evaluation, cardio, stretching }, day, weekNumber) 
   ];
 }
 
-const testCard = (slot, { record, previous }) => `<li class="card${record?.done ? ' is-done' : ''}" data-card="${slot.id}">
-    <h3>${slot.item.name}</h3>
+const testCard = (slot, { record, previous }) => doneCard(slot, record, { title: slot.item.name }, `
     <p class="hint">${slot.item.text}</p>${figurePair(slot.exercise)}
-    <div class="entry">${previousValue(previous)}${valueField(slot.id, record, { units: slot.units, unit: record?.unit || previous?.unit || slot.units[0], label: 'Resultado' })}</div>
-    <div class="foot">${noteField(slot.id, record)}${doneToggle(slot.id, record)}</div></li>`;
+    <div class="entry">${previousValue(previous)}${valueField(slot.id, record, { units: slot.units, unit: record?.unit || previous?.unit || slot.units[0], label: 'Resultado' })}</div>`);
 
 const stretchCard = (slot, { record }) => `<li class="card" data-card="${slot.id}">
     <fieldset><legend>${slot.order}. ${slot.item.name}</legend>${slot.item.note ? `<p class="hint">${slot.item.note}</p>` : ''}
@@ -43,10 +42,9 @@ export const stretchingSection = ({ stretching }, slots, lookup) =>
 export function cardioSection({ cardio }, slots, lookup) {
   return slots.length ? section('Cardio', [cardio.text], slots.map((slot) => {
     const { record } = lookup(slot);
-    return `<li class="card${record?.done ? ' is-done' : ''}" data-card="${slot.id}">
+    return doneCard(slot, record, { title: EXERCISES[slot.exercise].name }, `
       <p class="cardio-week"></p><p class="hint">${cardio.frequency}</p>
       <details><summary>Intensidad</summary><p>${cardio.intensity}</p></details>
-      ${figurePair(slot.exercise)}${valueField(slot.id, record, { units: slot.units, unit: 'min', label: 'Minutos de hoy' })}
-      <div class="foot">${noteField(slot.id, record)}${doneToggle(slot.id, record)}</div></li>`;
+      ${figurePair(slot.exercise)}${valueField(slot.id, record, { units: slot.units, unit: 'min', label: 'Minutos de hoy' })}`);
   })) : '';
 }

@@ -8,13 +8,13 @@ import { dateOf } from './calendar.js';
 export function createRecord(week, { type, day, order, exercise }) {
   return {
     program: week.program.id, type, year: week.year, week: week.number, date: dateOf(week, day),
-    day, order, exercise, value: '', unit: '', done: false, note: '',
+    day, order, exercise, value: '', unit: '', reps: '', done: false, note: '',
   };
 }
 
 export const recordId = (r) => [r.program, r.week, r.type, r.day, r.order, r.exercise].join('|');
 
-export const isEmpty = (r) => r.value === '' && !r.done && r.note === '';
+export const isEmpty = (r) => r.value === '' && !r.reps && !r.done && r.note === '';
 
 /** Cuenta como realizado si se marcó "Hecho" o se anotó su valor. */
 export const isCompleted = (r) => r.done || r.value !== '';

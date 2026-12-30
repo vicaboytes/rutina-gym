@@ -35,6 +35,25 @@ export function valueField(slotId, record, { units, unit, label }) {
     <input id="v-${slotId}" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0" data-slot="${slotId}" data-field="value" value="${esc(record?.value ?? '')}">${unitControl}</div></div>`;
 }
 
+/** Lista de repeticiones. Con una sola opción queda elegida; un valor fuera de la lista se conserva. */
+export function repsField(slotId, record, options) {
+  const fixed = options.length === 1;
+  const reps = record?.reps || (fixed ? options[0] : '');
+  const all = reps && !options.includes(reps) ? [...options, reps].sort((a, b) => a - b) : options;
+  return `<label class="reps"><span>Repeticiones</span><select data-slot="${slotId}" data-field="reps">${fixed ? '' : '<option value="">Elegir</option>'}${all.map((n) =>
+    `<option${n === reps ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+}
+
+/** Tarjeta con botón "Hecho": al marcarla se colapsa y el encabezado permite volver a abrirla. */
+export function doneCard(slot, record, { title, number = '', over = '' }, body) {
+  const done = record?.done;
+  return `<li class="card${done ? ' is-done is-collapsed' : ''}" data-card="${slot.id}">
+    <header>${number ? `<span class="number">${number}</span>` : ''}<div>${over ? `<p class="muscle">${over}</p>` : ''}<h3>${title}</h3></div>
+      <button type="button" class="toggle" aria-expanded="${!done}" aria-label="Detalles de ${esc(title)}"></button></header>
+    ${body}
+    <div class="foot">${noteField(slot.id, record)}${doneToggle(slot.id, record)}</div></li>`;
+}
+
 export const noteField = (slotId, record) =>
   `<input class="note" type="text" maxlength="200" autocomplete="off" placeholder="Nota (opcional)" aria-label="Nota" data-slot="${slotId}" data-field="note" value="${esc(record?.note ?? '')}">`;
 
