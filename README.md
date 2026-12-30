@@ -21,10 +21,12 @@ Página web para seguir la rutina semana por semana y registrar pesos desde el c
 3. Si hay ejercicios nuevos, súmalos a `exercises.js` y su postura a `poses.js`. Reutiliza los ids existentes para conservar el historial.
 4. Sube `VERSION` en `sw.js`.
 
+Las opciones de repeticiones salen del texto de las series: `8 a 10 rep` ofrece 8, 9 y 10; `6 rep`, solo 6; `al fallo`, de 1 a 30. Sin ninguno de esos textos (isométricos) no se piden.
+
 ## Imágenes
 
 Las fotos vienen de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) y se cargan desde su origen; no se incluyen aquí porque sus derechos no están claros. La lista está en `js/data/photos.js`: al quitar una entrada, el ejercicio vuelve a su figura dibujada.
 
 ## Archivo .txt
 
-Columnas separadas por tabulador: `rutina, tipo, anio, semana, fecha, dia, orden, ejercicio, valor, unidad, hecho, nota`. `fecha` es la programada en la rutina. `valor` es el peso; en cardio son minutos, en estiramiento la opción elegida y en evaluación el resultado.
+Columnas separadas por tabulador: `rutina, tipo, anio, semana, fecha, dia, orden, ejercicio, valor, unidad, repeticiones, hecho, nota`. También se aceptan archivos anteriores, sin `repeticiones`. `fecha` es la programada en la rutina. `valor` es el peso; en cardio son minutos, en estiramiento la opción elegida y en evaluación el resultado.

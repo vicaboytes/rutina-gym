@@ -9,14 +9,17 @@ import { PROGRAMS } from '../js/data/programs/index.js';
 import { DAYS, currentDay, currentWeek, listWeeks } from '../js/domain/calendar.js';
 import { buildInsights, compare, toKg } from '../js/domain/insights.js';
 import { createRecord, parseValue, previousRecord, weeklyCount } from '../js/domain/records.js';
+import { repOptions, repsFromNote } from '../js/domain/reps.js';
 import { sampleRecords } from '../js/domain/sample.js';
+import { runMigrations } from '../js/storage/migrations.js';
 import { createRecordRepository } from '../js/storage/recordRepository.js';
 import { fromTxt, toTxt } from '../js/storage/txt.js';
 import { daySlots } from '../js/ui/dayView.js';
 import { renderFigure } from '../js/ui/figure.js';
 import { renderProgress } from '../js/ui/progressView.js';
 
-const weeks = listWeeks(PROGRAMS);
+const allWeeks = listWeeks(PROGRAMS);
+const weeks = allWeeks.slice(1); // semanas 1 a 8 de 2027
 const [january] = PROGRAMS;
 const memory = () => {
   const map = new Map();
@@ -25,16 +28,16 @@ const memory = () => {
 const slot = (over = {}) => ({ type: 'ejercicio', day: 'lunes', order: 7, exercise: 'jalon-frente-abierto', ...over });
 const rec = (week, over = {}, s = slot()) => ({ ...createRecord(week, s), value: '40', unit: 'kg', ...over });
 
-test('enero-febrero: 8 semanas, del 4 de enero al 28 de febrero', () => {
-  const own = weeks.filter((w) => w.program === january);
-  assert.equal(own.length, 8);
-  assert.equal(own[0].start, '2027-01-04');
-  assert.equal(own[7].end, '2027-02-28');
+test('la rutina va del 28 de diciembre al 28 de febrero y la semana 1 empieza el 4 de enero', () => {
+  assert.equal(allWeeks.length, 9);
+  assert.deepEqual([allWeeks[0].start, allWeeks[0].number, allWeeks[0].year], ['2026-12-28', 0, 2026]);
+  assert.deepEqual([weeks[0].start, weeks[0].number, weeks[0].year], ['2027-01-04', 1, 2027]);
+  assert.equal(allWeeks[8].end, '2027-02-28');
 });
 
 test('semana y día actuales, también fuera del periodo', () => {
   const only = listWeeks([january]);
-  assert.equal(currentWeek(only, '2026-12-28').number, 1);
+  assert.equal(currentWeek(only, '2026-12-28').number, 0);
   assert.equal(currentWeek(only, '2027-01-10').number, 1);
   assert.equal(currentWeek(only, '2027-01-11').number, 2);
   assert.equal(currentWeek(only, '2027-03-01').number, 8);
@@ -77,17 +80,17 @@ test('una rutina nueva recupera el historial del mismo ejercicio', () => {
   const march = { ...january, id: '2027-03-04', start: '2027-03-01', firstWeek: 9 };
   const all = listWeeks([january, march]);
   assert.equal(currentWeek(all, '2027-03-01').number, 9);
-  assert.equal(previousRecord([rec(all[7])], createRecord(all[8], slot({ day: 'martes', order: 2 }))).value, '40');
+  assert.equal(previousRecord([rec(all[8])], createRecord(all[9], slot({ day: 'martes', order: 2 }))).value, '40');
 });
 
 test('los extras aparecen en su día', () => {
   const types = (day, week) => [...new Set(daySlots(january, day, week).map((s) => s.type))];
-  assert.deepEqual(types('lunes', 1), ['ejercicio', 'core', 'evaluacion', 'cardio']);
+  assert.deepEqual(types('lunes', 0), ['ejercicio', 'core', 'evaluacion', 'cardio']);
   assert.deepEqual(types('martes', 8), ['ejercicio', 'evaluacion', 'cardio']);
   assert.deepEqual(types('jueves', 1), ['ejercicio', 'cardio']);
   assert.deepEqual(types('viernes', 2), ['ejercicio', 'core', 'cardio']);
   for (const d of ['sabado', 'domingo']) assert.deepEqual(types(d, 1), ['estiramiento']);
-  const evaluated = DAYS.flatMap((d) => daySlots(january, d, 1).filter((s) => s.type === 'evaluacion'));
+  const evaluated = DAYS.flatMap((d) => daySlots(january, d, 0).filter((s) => s.type === 'evaluacion'));
   assert.equal(evaluated.length, 3);
 });
 
@@ -168,7 +171,7 @@ test('tablero: se dibuja en todos los estados', () => {
 });
 
 test('datos de ejemplo: válidos, estables y con tablero completo', () => {
-  const own = weeks.filter((w) => w.program === january);
+  const own = allWeeks.filter((w) => w.program === january);
   const sample = sampleRecords(own);
   assert.deepEqual(sample, sampleRecords(own));
   assert.deepEqual(fromTxt(toTxt(sample)).length, sample.length);
@@ -179,4 +182,50 @@ test('datos de ejemplo: válidos, estables y con tablero completo', () => {
   }
   const end = buildInsights(january, sample, 8);
   assert.ok(end.strength.up > end.strength.down && end.bests.length && end.stalled.length);
+});
+
+test('repeticiones: opciones según las series de la rutina', () => {
+  assert.deepEqual(repOptions('4 series de 8 a 10 rep'), ['8', '9', '10']);
+  assert.deepEqual(repOptions('4 series, peso máximo, 6 rep'), ['6']);
+  assert.equal(repOptions('3 series al fallo').length, 30);
+  const without = Object.values(january.days).flatMap((d) => d.exercises).filter((e) => !repOptions(e.sets).length);
+  assert.deepEqual([...new Set(without.map((e) => e.exercise))], ['trapecio-isometrico', 'nordico']);
+});
+
+test('repeticiones: se leen de las notas solo si no hay duda', () => {
+  const range = ['8', '9', '10'];
+  for (const note of ['10', '10 reps', '10, 10, 10', '4x10', '4 series de 10', '10 rep con 20 kg', 'Hice 10 repeticiones']) assert.equal(repsFromNote(note, range), '10', note);
+  for (const note of ['', 'pesado', '10, 9, 8', '8-10', '22.5', '0', '100']) assert.equal(repsFromNote(note, range), '', note);
+});
+
+test('el lunes 4 de enero pasa al 28 de diciembre una sola vez', () => {
+  const store = memory();
+  const repo = createRecordRepository(store);
+  const old = (week, over, s) => { const { reps, ...r } = rec(week, over, s); return r; }; // sin repeticiones, como se guardaba antes
+  const monday = slot({ order: 1, exercise: 'curl-mancuernas-banco' });
+  const test = { type: 'evaluacion', day: 'lunes', order: 1, exercise: 'dominada-libre' };
+  const tuesday = old(weeks[0], { note: '9' }, slot({ day: 'martes', order: 2, exercise: 'sentadilla-frontal' }));
+  repo.importAll([old(weeks[0], { note: '10 reps', done: true }, monday), old(weeks[0], { note: '10, 9 y 8' }), old(weeks[0], { value: '7', unit: 'reps' }, test), tuesday]);
+
+  runMigrations(repo, allWeeks, '2027-01-04');
+  assert.ok(repo.get(createRecord(weeks[0], monday)), 'desde el 4 de enero no se mueve nada');
+
+  runMigrations(repo, allWeeks, '2026-12-29');
+  assert.equal(repo.all().length, 4);
+  assert.deepEqual(repo.get(createRecord(allWeeks[0], monday)), rec(allWeeks[0], { reps: '10', done: true }, monday));
+  assert.deepEqual([repo.get(createRecord(allWeeks[0], slot()))].map((r) => [r.reps, r.note]), [['', '10, 9 y 8']]);
+  assert.equal(repo.get(createRecord(allWeeks[0], test)).value, '7');
+  assert.deepEqual(repo.get(tuesday), tuesday);
+  assert.equal(previousRecord(repo.all(), createRecord(weeks[0], monday)).week, 0);
+
+  repo.save(rec(weeks[0], {}, monday));
+  runMigrations(repo, allWeeks, '2026-12-30');
+  assert.ok(repo.get(createRecord(weeks[0], monday)), 'no se repite');
+});
+
+test('importa archivos exportados antes de anotar repeticiones', () => {
+  const record = rec(weeks[0], { reps: '9' });
+  const drop = (line) => line.split('\t').filter((_, i) => i !== 10).join('\t');
+  assert.deepEqual(fromTxt(toTxt([record])), [record]);
+  assert.deepEqual(fromTxt(toTxt([record]).split('\n').map(drop).join('\n')), [{ ...record, reps: '' }]);
 });

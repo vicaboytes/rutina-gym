@@ -1,8 +1,9 @@
 // Pantalla de un día de entrenamiento.
 import { EXERCISES } from '../data/exercises.js';
 import { RULES } from '../data/legend.js';
+import { repOptions } from '../domain/reps.js';
 import { cardioSection, evaluationSection, extraSlots, stretchingSection } from './extraSections.js';
-import { colorStrip, doneToggle, figurePair, noteField, previousValue, valueField } from './cards.js';
+import { colorStrip, doneCard, figurePair, previousValue, repsField, valueField } from './cards.js';
 
 const UNITS = ['kg', 'lb'];
 
@@ -13,31 +14,26 @@ export function daySlots(program, day, weekNumber) {
   return [...exercises.map(slot('ejercicio', UNITS)), ...core.map(slot('core', [])), ...extraSlots(program, day, weekNumber)];
 }
 
+const muscleLine = (name, item) => `${name}${item.extra ? ' <span class="tag">Extra</span>' : ''}`;
+
 function exerciseCard(slot, program, { record, previous }) {
   const { item } = slot;
   const unit = record?.unit || previous?.unit || UNITS[0];
-  return `<li class="card${record?.done ? ' is-done' : ''}" data-card="${slot.id}">
-    <header><span class="number">${slot.order}</span><div><p class="muscle">${item.muscle}${item.extra ? ' <span class="tag">Extra</span>' : ''}</p>
-      <h3>${EXERCISES[item.exercise].name}</h3></div></header>
+  const options = repOptions(item.sets);
+  return doneCard(slot, record, { title: EXERCISES[item.exercise].name, number: slot.order, over: muscleLine(item.muscle, item) }, `
     <p class="sets">${item.sets}</p>
     <p class="time"><strong>${program.setSeconds} s por serie</strong>${item.time ? ` · ${item.time} en total` : ''}</p>
     ${item.nameColor ? colorStrip(item.nameColor, 'Ejercicio en ') + colorStrip(item.color, 'Series en ') : colorStrip(item.color)}
     ${item.note ? `<p class="hint">${item.note}</p>` : ''}
     ${figurePair(item.exercise)}
-    <div class="entry">${previousValue(previous)}${valueField(slot.id, record, { units: UNITS, unit, label: 'Peso de hoy' })}</div>
-    <div class="foot">${noteField(slot.id, record)}${doneToggle(slot.id, record)}</div>
-  </li>`;
+    <div class="entry">${previousValue(previous)}${valueField(slot.id, record, { units: UNITS, unit, label: 'Peso de hoy' })}${options.length ? repsField(slot.id, record, options) : ''}</div>`);
 }
 
 function coreCard(slot, { record }) {
   const { item } = slot;
-  return `<li class="card${record?.done ? ' is-done' : ''}" data-card="${slot.id}">
-    <header><span class="number">${slot.order}</span><div><p class="muscle">Core${item.extra ? ' <span class="tag">Extra</span>' : ''}</p>
-      <h3>${EXERCISES[item.exercise].name}</h3></div></header>
+  return doneCard(slot, record, { title: EXERCISES[item.exercise].name, number: slot.order, over: muscleLine('Core', item) }, `
     <p class="time"><strong>${item.time}</strong></p>
-    ${figurePair(item.exercise)}
-    <div class="foot">${noteField(slot.id, record)}${doneToggle(slot.id, record)}</div>
-  </li>`;
+    ${figurePair(item.exercise)}`);
 }
 
 const introSection = (plan, total) => `<section class="intro"><h2>${plan.title}</h2>
@@ -53,7 +49,7 @@ export function renderDay(program, day, slots, lookup) {
   return [
     plan ? introSection(plan, exercises.length) : '',
     evaluationSection(program, of('evaluacion'), lookup),
-    exercises.length ? `<h2 class="section-title">Rutina</h2><ol class="cards">${exercises.map((s) => exerciseCard(s, program, lookup(s))).join('')}</ol>` : '',
+    exercises.length ? `<h2 class="section-title">Rutina</h2><ol class="cards routine">${exercises.map((s) => exerciseCard(s, program, lookup(s))).join('')}</ol>` : '',
     core.length ? `<section class="intro"><h2>Core</h2><p>${program.coreNote}</p></section><ol class="cards">${core.map((s) => coreCard(s, lookup(s))).join('')}</ol>` : '',
     cardioSection(program, of('cardio'), lookup),
     stretchingSection(program, of('estiramiento'), lookup),
